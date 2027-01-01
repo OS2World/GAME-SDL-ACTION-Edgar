@@ -291,7 +291,7 @@ int initAudio()
 
 	game.audioDisabled = FALSE;
 
-	if (Mix_OpenAudio(game.audioQuality, MIX_DEFAULT_FORMAT, 2, 1024) != 0)
+	if (Mix_OpenAudio(game.audioQuality, MIX_DEFAULT_FORMAT, 2, 4096) != 0)
 	{
 		printf("Could not open audio: %s\n", Mix_GetError());
 

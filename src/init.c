@@ -31,14 +31,33 @@ Foundation, 51 Franklin Street, Suite 500, Boston, MA 02110-1335, USA.
 
 extern Game game;
 
+static int countJoysticks(void)
+{
+	int count = 0;
+
+	SDL_free(SDL_GetJoysticks(&count));
+
+	return count;
+}
+
+static SDL_Joystick *openJoystick(int index)
+{
+	int count = 0;
+	SDL_JoystickID *ids = SDL_GetJoysticks(&count);
+	SDL_Joystick *joystick = ids && index < count ? SDL_OpenJoystick(ids[index]) : NULL;
+
+	SDL_free(ids);
+
+	return joystick;
+}
+
 void init(char *title, int joystickNum)
 {
 	int joysticks, buttons;
-	long windowFlags, rendererFlags;
+	long windowFlags;
 
 	windowFlags = 0;
 
-	rendererFlags = SDL_RENDERER_ACCELERATED;
 
 	/* Set up the home directory */
 
@@ -73,7 +92,7 @@ void init(char *title, int joystickNum)
 
 	/* Open a screen */
 
-	game.window = SDL_CreateWindow(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, SCREEN_WIDTH, SCREEN_HEIGHT, windowFlags);
+	game.window = CompatCreateWindow(title, SCREEN_WIDTH, SCREEN_HEIGHT, 0, windowFlags);
 
 	if (game.window == NULL)
 	{
@@ -87,7 +106,7 @@ void init(char *title, int joystickNum)
 		initAudio();
 	}
 
-	joysticks = game.disableJoystick == TRUE ? 0 : SDL_NumJoysticks();
+	joysticks = game.disableJoystick == TRUE ? 0 : countJoysticks();
 
 	if (joysticks > 0 && (joystickNum < 0 || joystickNum >= joysticks))
 	{
@@ -102,33 +121,50 @@ void init(char *title, int joystickNum)
 	{
 		printf("Found %d joysticks. Opening Joystick #%d\n", joysticks, joystickNum);
 
-		game.joystick = SDL_JoystickOpen(joystickNum);
+		game.joystick = openJoystick(joystickNum);
 
-		buttons = SDL_JoystickNumButtons(game.joystick);
+		buttons = SDL_GetNumJoystickButtons(game.joystick);
 
 		printf("Joystick has %d buttons\n", buttons);
 
-		printf("Joystick has %d axes\n", SDL_JoystickNumAxes(game.joystick));
+		printf("Joystick has %d axes\n", SDL_GetNumJoystickAxes(game.joystick));
 	}
 
-	/* Set the scaling hint */
+	
 
-	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+	
 
 	/* Init the renderers */
 
-	game.renderer = SDL_CreateRenderer(game.window, -1, rendererFlags);
+	game.renderer = SDL_CreateRenderer(game.window, NULL);
+
+	if (game.renderer == NULL)
+	{
+		game.renderer = SDL_CreateRenderer(game.window, "software");
+	}
+
+	if (game.renderer == NULL)
+	{
+		printf("Couldn't create a renderer: %s\n", SDL_GetError());
+
+		cleanup(1);
+	}
+
+	SDL_SetDefaultTextureScaleMode(game.renderer, SDL_SCALEMODE_LINEAR);
+
+	/* full screen keeps the game's shape */
+	SDL_SetRenderLogicalPresentation(game.renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
 	/* Enable blending */
 
 	SDL_SetRenderDrawBlendMode(game.renderer, SDL_BLENDMODE_BLEND);
 
-	/* Init SDL Image */
-	IMG_Init(IMG_INIT_PNG|IMG_INIT_JPG);
+	
+	
 
 	/* Hide the cursor */
 
-	SDL_ShowCursor(0);
+	SDL_HideCursor();
 
 	/* Set the prandom seed */
 
@@ -165,13 +201,13 @@ void addJoystick(int joystickNum)
 	{
 		printf("Opening Joystick #%d\n", joystickNum);
 
-		game.joystick = SDL_JoystickOpen(joystickNum);
+		game.joystick = openJoystick(joystickNum);
 
-		buttons = SDL_JoystickNumButtons(game.joystick);
+		buttons = SDL_GetNumJoystickButtons(game.joystick);
 
 		printf("Joystick has %d buttons\n", buttons);
 
-		printf("Joystick has %d axes\n", SDL_JoystickNumAxes(game.joystick));
+		printf("Joystick has %d axes\n", SDL_GetNumJoystickAxes(game.joystick));
 	}
 }
 
@@ -183,7 +219,7 @@ int removeJoystick(int joystickNum)
 	{
 		printf("Closing joystick #%d\n", joystickNum);
 		
-		SDL_JoystickClose(game.joystick);
+		SDL_CloseJoystick(game.joystick);
 		
 		game.joystick = NULL;
 		
@@ -247,7 +283,7 @@ void cleanup(int exitCode)
 
 	if (game.joystick != NULL)
 	{
-		SDL_JoystickClose(game.joystick);
+		SDL_CloseJoystick(game.joystick);
 	}
 
 	printf("Exiting\n");

@@ -1,0 +1,1273 @@
+# The Legend of Edgar - OS/2 (ArcaOS) build with SDL3. Needs gcc, make, zlib, libpng and the SDL3 libraries.
+SHELL = sh
+CC = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
+INCS = -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include -I$(SDL3DIR)/addons/mixer/include -I$(SDL3DIR)/addons/ttf/include
+DEFINES = -DVERSION=1.38 -DRELEASE=1 -DDEV=0 -DINSTALL_PATH=\"\" -DLOCALE_DIR=\"locale/\" -DPAK_FILE=\"edgar.pak\" -DUNIX=0 -DMACOS=0
+CFLAGS = -O2 -Wall -Zomf -march=i686 -mstackrealign -Isrc $(INCS) -I/@unixroot/usr/include $(DEFINES)
+LDFLAGS = -Zomf -Zstack 0x2000 -Zhigh-mem -Zmap -Zlinker /PM:PM
+LIBS = $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/addons/out/sdl3ttf.a $(SDL3DIR)/package/out/sdl3.a -lz -lpng -lm
+OBJS = obj/animation.obj obj/audio.obj obj/collisions.obj obj/entity.obj obj/font.obj obj/game.obj obj/graphics.obj obj/init.obj obj/input.obj obj/inventory.obj obj/lift.obj obj/map.obj obj/player.obj obj/resources.obj obj/weather.obj obj/sprites.obj obj/bat.obj obj/properties.obj obj/custom_actions.obj obj/item.obj obj/enemies.obj obj/hud.obj obj/random.obj obj/decoration.obj obj/chicken_feed.obj obj/chicken.obj obj/key_items.obj obj/record.obj obj/geometry.obj obj/chicken_trap.obj obj/target.obj obj/spawner.obj obj/rock.obj obj/pressure_plate.obj obj/door.obj obj/weak_wall.obj obj/switch.obj obj/line_def.obj obj/boulder_boss.obj obj/trigger.obj obj/music.obj obj/coal_pile.obj obj/objective.obj obj/level_exit.obj obj/spider.obj obj/grub.obj obj/grub_boss.obj obj/save_point.obj obj/shrub.obj obj/projectile.obj obj/load_save.obj obj/compress.obj obj/global_trigger.obj obj/fireball.obj obj/wasp.obj obj/small_boulder.obj obj/dialog.obj obj/script.obj obj/main_menu.obj obj/widget.obj obj/menu.obj obj/options_menu.obj obj/npc.obj obj/gib.obj obj/heart_container.obj obj/action_point.obj obj/falling_platform.obj obj/spitting_plant.obj obj/red_grub.obj obj/stalactite.obj obj/bomb.obj obj/explosion.obj obj/bomb_pile.obj obj/jumping_slime.obj obj/egg.obj obj/golem_boss.obj obj/baby_slime.obj obj/snail.obj obj/floating_snapper.obj obj/snake_boss.obj obj/enemy_generator.obj obj/flying_bug.obj obj/potions.obj obj/pak.obj obj/control_menu.obj obj/label.obj obj/sound_menu.obj obj/fly_boss.obj obj/ant_lion.obj obj/io_menu.obj obj/inventory_menu.obj obj/scorpion.obj obj/status_panel.obj obj/trap_door.obj obj/arrow_target.obj obj/eye_stalk.obj obj/snail_shell.obj obj/flying_maggot.obj obj/conveyor_belt.obj obj/power_generator.obj obj/laser_grid.obj obj/ceiling_snapper.obj obj/gazer.obj obj/teleporter.obj obj/sludge.obj obj/grabber.obj obj/golem_rock_dropper.obj obj/yes_no_menu.obj obj/about_menu.obj obj/summoner.obj obj/energy_drainer.obj obj/symbol_block.obj obj/number_block.obj obj/force_field.obj obj/gazer_eye_slot.obj obj/spring.obj obj/centurion.obj obj/ice_cube.obj obj/vanishing_platform.obj obj/armadillo.obj obj/bubble_machine.obj obj/bubble.obj obj/map_trigger.obj obj/potion_dispenser.obj obj/ceiling_crawler.obj obj/tesla_charger.obj obj/tesla_pack.obj obj/lightning_tortoise.obj obj/fire_burner.obj obj/high_striker.obj obj/containment_unit.obj obj/blob_boss.obj obj/containment_unit_controls.obj obj/ice_spray.obj obj/blending_machine.obj obj/robot.obj obj/anti_gravity_field.obj obj/spike_ball.obj obj/error.obj obj/code_door.obj obj/code_display.obj obj/skull.obj obj/poltergiest.obj obj/book.obj obj/moveable_lift.obj obj/glass_wall.obj obj/spike_wall.obj obj/whirlwind.obj obj/large_book.obj obj/tuning_fork.obj obj/pedestal.obj obj/spike_sphere.obj obj/cauldron.obj obj/soul_bottle.obj obj/exploding_spike_sphere.obj obj/thunder_cloud.obj obj/instruction_machine.obj obj/spirit.obj obj/black_book.obj obj/mataeus.obj obj/mataeus_wall.obj obj/mine_cart.obj obj/boulder_boss_2.obj obj/rock_container.obj obj/scale.obj obj/lava_geyzer.obj obj/large_spider.obj obj/crusher.obj obj/medal.obj obj/repellent.obj obj/cloud_geyzer.obj obj/ok_menu.obj obj/huge_spider.obj obj/armour_boss.obj obj/slime_container.obj obj/final_power_generator.obj obj/mirror.obj obj/light_source.obj obj/light_beam.obj obj/light_target.obj obj/balloon.obj obj/scanner.obj obj/fly_trap.obj obj/water_purifier.obj obj/extend_o_grab.obj obj/mouth_stalk.obj obj/ground_spear.obj obj/dragon_fly.obj obj/sliding_puzzle.obj obj/sliding_puzzle_display.obj obj/auto_spike_ball.obj obj/tread_mill.obj obj/power_meter.obj obj/gold_centurion.obj obj/shield_pillar.obj obj/crossbow.obj obj/crossbow_bolt.obj obj/catapult.obj obj/stats_menu.obj obj/awesome_boss.obj obj/awesome_boss_meter.obj obj/evil_edgar.obj obj/fish.obj obj/borer_boss.obj obj/light_pillar.obj obj/exploding_gazer_eye.obj obj/glass_cage.obj obj/lab_crusher.obj obj/exploding_gazer_eye_dud.obj obj/soul_merger.obj obj/soul_merger_control_panel.obj obj/fire_tortoise.obj obj/lava_door.obj obj/dark_summoner.obj obj/flame_pillar.obj obj/phoenix.obj obj/pendulum.obj obj/extend_o_grab_button.obj obj/puzzle_piece.obj obj/jigsaw_puzzle.obj obj/jigsaw_puzzle_display.obj obj/magnet.obj obj/ice_tortoise.obj obj/splitter.obj obj/attractor.obj obj/buzz_saw.obj obj/cell_bars.obj obj/sorceror.obj obj/centurion_boss.obj obj/sewer_boss.obj obj/item_remover.obj obj/safe.obj obj/ground_snapper.obj obj/sasquatch.obj obj/icicle.obj obj/giant_snowball.obj obj/script_menu.obj obj/snow_pile.obj obj/ceiling_creeper.obj obj/gas_plant.obj obj/centipede.obj obj/spore_crop.obj obj/spore.obj obj/sludge_pool.obj obj/vines.obj obj/undead_gazer.obj obj/slime_potion_pool.obj obj/frog.obj obj/master_tortoise.obj obj/red_ceiling_creeper.obj obj/rampaging_master_tortoise.obj obj/cheat_menu.obj obj/monster_skull.obj obj/cave_boss.obj obj/apple_tree.obj obj/apple.obj obj/one_way_door.obj obj/colour_pot.obj obj/colour_display.obj obj/phase_door.obj obj/mastermind_display.obj obj/mastermind.obj obj/iron_ball.obj obj/memory_match.obj obj/memory_match_display.obj obj/hoover.obj obj/black_book_2.obj obj/drawbridge_pulley.obj obj/drawbridge_anchor.obj obj/giant_ceiling_creeper.obj obj/baby_salamander.obj obj/safe_combination.obj obj/grimlore.obj obj/grimlore_artifact.obj obj/magic_missile.obj obj/grimlore_summon_spell.obj obj/hidden_passage_wall.obj obj/poison_meat.obj obj/train.obj obj/train_track.obj obj/flame_statue.obj obj/armour_changer.obj obj/credits.obj obj/black_book_3.obj obj/sorceror_2.obj obj/sorceror_dark_summoner.obj obj/sorceror_floor.obj obj/medals_menu.obj obj/skull_door.obj obj/ghost.obj obj/slug.obj obj/portable_save.obj obj/crypt_skull.obj obj/skeleton.obj obj/bell_rope.obj obj/music_sheet_display.obj obj/title.obj obj/azriel.obj obj/zombie.obj obj/mini_gargoyle.obj obj/gargoyle.obj obj/chaos.obj obj/chaos_vine.obj obj/i18n.obj obj/azriel_grave.obj obj/chaos_chain_base.obj obj/save_png.obj obj/texture_cache.obj obj/strtok_r.obj obj/draw.obj obj/main.obj obj/sdl3_mixer_compat.obj
+
+all: edgar.exe pak.exe dlls
+
+edgar.exe: $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LIBS)
+
+pak.exe: obj/pak_creator.obj
+	$(CC) -Zomf -Zhigh-mem -o $@ $^ $(LIBS)
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(SDL3DIR)/addons/sdl3mix.dll $(SDL3DIR)/addons/sdl3ttf.dll .
+
+obj/animation.obj: src/graphics/animation.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/animation.c
+
+obj/audio.obj: src/audio/audio.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/audio/audio.c
+
+obj/collisions.obj: src/collisions.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/collisions.c
+
+obj/entity.obj: src/entity.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/entity.c
+
+obj/font.obj: src/graphics/font.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/font.c
+
+obj/game.obj: src/game.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/game.c
+
+obj/graphics.obj: src/graphics/graphics.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/graphics.c
+
+obj/init.obj: src/init.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/init.c
+
+obj/input.obj: src/input.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/input.c
+
+obj/inventory.obj: src/inventory.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/inventory.c
+
+obj/lift.obj: src/world/lift.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/lift.c
+
+obj/map.obj: src/map.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/map.c
+
+obj/player.obj: src/player.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/player.c
+
+obj/resources.obj: src/system/resources.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/resources.c
+
+obj/weather.obj: src/weather.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/weather.c
+
+obj/sprites.obj: src/graphics/sprites.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/sprites.c
+
+obj/bat.obj: src/enemy/bat.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/bat.c
+
+obj/properties.obj: src/system/properties.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/properties.c
+
+obj/custom_actions.obj: src/custom_actions.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/custom_actions.c
+
+obj/item.obj: src/item/item.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/item.c
+
+obj/enemies.obj: src/enemy/enemies.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/enemies.c
+
+obj/hud.obj: src/hud.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/hud.c
+
+obj/random.obj: src/system/random.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/random.c
+
+obj/decoration.obj: src/graphics/decoration.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/decoration.c
+
+obj/chicken_feed.obj: src/item/chicken_feed.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/chicken_feed.c
+
+obj/chicken.obj: src/enemy/chicken.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/chicken.c
+
+obj/key_items.obj: src/item/key_items.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/key_items.c
+
+obj/record.obj: src/system/record.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/record.c
+
+obj/geometry.obj: src/geometry.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/geometry.c
+
+obj/chicken_trap.obj: src/item/chicken_trap.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/chicken_trap.c
+
+obj/target.obj: src/world/target.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/target.c
+
+obj/spawner.obj: src/world/spawner.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/spawner.c
+
+obj/rock.obj: src/enemy/rock.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/rock.c
+
+obj/pressure_plate.obj: src/world/pressure_plate.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/pressure_plate.c
+
+obj/door.obj: src/world/door.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/door.c
+
+obj/weak_wall.obj: src/world/weak_wall.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/weak_wall.c
+
+obj/switch.obj: src/world/switch.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/switch.c
+
+obj/line_def.obj: src/world/line_def.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/line_def.c
+
+obj/boulder_boss.obj: src/boss/boulder_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/boulder_boss.c
+
+obj/trigger.obj: src/event/trigger.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/event/trigger.c
+
+obj/music.obj: src/audio/music.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/audio/music.c
+
+obj/coal_pile.obj: src/item/coal_pile.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/coal_pile.c
+
+obj/objective.obj: src/event/objective.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/event/objective.c
+
+obj/level_exit.obj: src/world/level_exit.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/level_exit.c
+
+obj/spider.obj: src/enemy/spider.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/spider.c
+
+obj/grub.obj: src/enemy/grub.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/grub.c
+
+obj/grub_boss.obj: src/boss/grub_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/grub_boss.c
+
+obj/save_point.obj: src/world/save_point.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/save_point.c
+
+obj/shrub.obj: src/item/shrub.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/shrub.c
+
+obj/projectile.obj: src/projectile.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/projectile.c
+
+obj/load_save.obj: src/system/load_save.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/load_save.c
+
+obj/compress.obj: src/system/compress.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/compress.c
+
+obj/global_trigger.obj: src/event/global_trigger.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/event/global_trigger.c
+
+obj/fireball.obj: src/enemy/fireball.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/fireball.c
+
+obj/wasp.obj: src/enemy/wasp.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/wasp.c
+
+obj/small_boulder.obj: src/enemy/small_boulder.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/small_boulder.c
+
+obj/dialog.obj: src/dialog.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/dialog.c
+
+obj/script.obj: src/event/script.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/event/script.c
+
+obj/main_menu.obj: src/menu/main_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/main_menu.c
+
+obj/widget.obj: src/menu/widget.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/widget.c
+
+obj/menu.obj: src/menu/menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/menu.c
+
+obj/options_menu.obj: src/menu/options_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/options_menu.c
+
+obj/npc.obj: src/world/npc.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/npc.c
+
+obj/gib.obj: src/graphics/gib.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/gib.c
+
+obj/heart_container.obj: src/item/heart_container.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/heart_container.c
+
+obj/action_point.obj: src/world/action_point.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/action_point.c
+
+obj/falling_platform.obj: src/world/falling_platform.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/falling_platform.c
+
+obj/spitting_plant.obj: src/enemy/spitting_plant.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/spitting_plant.c
+
+obj/red_grub.obj: src/enemy/red_grub.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/red_grub.c
+
+obj/stalactite.obj: src/item/stalactite.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/stalactite.c
+
+obj/bomb.obj: src/item/bomb.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/bomb.c
+
+obj/explosion.obj: src/world/explosion.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/explosion.c
+
+obj/bomb_pile.obj: src/item/bomb_pile.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/bomb_pile.c
+
+obj/jumping_slime.obj: src/enemy/jumping_slime.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/jumping_slime.c
+
+obj/egg.obj: src/enemy/egg.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/egg.c
+
+obj/golem_boss.obj: src/boss/golem_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/golem_boss.c
+
+obj/baby_slime.obj: src/enemy/baby_slime.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/baby_slime.c
+
+obj/snail.obj: src/enemy/snail.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/snail.c
+
+obj/floating_snapper.obj: src/enemy/floating_snapper.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/floating_snapper.c
+
+obj/snake_boss.obj: src/boss/snake_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/snake_boss.c
+
+obj/enemy_generator.obj: src/enemy/enemy_generator.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/enemy_generator.c
+
+obj/flying_bug.obj: src/enemy/flying_bug.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/flying_bug.c
+
+obj/potions.obj: src/item/potions.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/potions.c
+
+obj/pak.obj: src/system/pak.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/pak.c
+
+obj/control_menu.obj: src/menu/control_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/control_menu.c
+
+obj/label.obj: src/menu/label.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/label.c
+
+obj/sound_menu.obj: src/menu/sound_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/sound_menu.c
+
+obj/fly_boss.obj: src/boss/fly_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/fly_boss.c
+
+obj/ant_lion.obj: src/boss/ant_lion.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/ant_lion.c
+
+obj/io_menu.obj: src/menu/io_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/io_menu.c
+
+obj/inventory_menu.obj: src/menu/inventory_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/inventory_menu.c
+
+obj/scorpion.obj: src/enemy/scorpion.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/scorpion.c
+
+obj/status_panel.obj: src/status_panel.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/status_panel.c
+
+obj/trap_door.obj: src/world/trap_door.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/trap_door.c
+
+obj/arrow_target.obj: src/item/arrow_target.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/arrow_target.c
+
+obj/eye_stalk.obj: src/enemy/eye_stalk.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/eye_stalk.c
+
+obj/snail_shell.obj: src/enemy/snail_shell.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/snail_shell.c
+
+obj/flying_maggot.obj: src/boss/flying_maggot.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/flying_maggot.c
+
+obj/conveyor_belt.obj: src/world/conveyor_belt.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/conveyor_belt.c
+
+obj/power_generator.obj: src/item/power_generator.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/power_generator.c
+
+obj/laser_grid.obj: src/enemy/laser_grid.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/laser_grid.c
+
+obj/ceiling_snapper.obj: src/enemy/ceiling_snapper.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/ceiling_snapper.c
+
+obj/gazer.obj: src/enemy/gazer.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/gazer.c
+
+obj/teleporter.obj: src/world/teleporter.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/teleporter.c
+
+obj/sludge.obj: src/enemy/sludge.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/sludge.c
+
+obj/grabber.obj: src/item/grabber.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/grabber.c
+
+obj/golem_rock_dropper.obj: src/boss/golem_rock_dropper.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/golem_rock_dropper.c
+
+obj/yes_no_menu.obj: src/menu/yes_no_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/yes_no_menu.c
+
+obj/about_menu.obj: src/menu/about_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/about_menu.c
+
+obj/summoner.obj: src/enemy/summoner.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/summoner.c
+
+obj/energy_drainer.obj: src/enemy/energy_drainer.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/energy_drainer.c
+
+obj/symbol_block.obj: src/item/symbol_block.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/symbol_block.c
+
+obj/number_block.obj: src/item/number_block.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/number_block.c
+
+obj/force_field.obj: src/item/force_field.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/force_field.c
+
+obj/gazer_eye_slot.obj: src/item/gazer_eye_slot.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/gazer_eye_slot.c
+
+obj/spring.obj: src/item/spring.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/spring.c
+
+obj/centurion.obj: src/enemy/centurion.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/centurion.c
+
+obj/ice_cube.obj: src/item/ice_cube.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/ice_cube.c
+
+obj/vanishing_platform.obj: src/world/vanishing_platform.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/vanishing_platform.c
+
+obj/armadillo.obj: src/enemy/armadillo.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/armadillo.c
+
+obj/bubble_machine.obj: src/item/bubble_machine.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/bubble_machine.c
+
+obj/bubble.obj: src/item/bubble.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/bubble.c
+
+obj/map_trigger.obj: src/event/map_trigger.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/event/map_trigger.c
+
+obj/potion_dispenser.obj: src/item/potion_dispenser.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/potion_dispenser.c
+
+obj/ceiling_crawler.obj: src/enemy/ceiling_crawler.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/ceiling_crawler.c
+
+obj/tesla_charger.obj: src/item/tesla_charger.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/tesla_charger.c
+
+obj/tesla_pack.obj: src/item/tesla_pack.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/tesla_pack.c
+
+obj/lightning_tortoise.obj: src/enemy/lightning_tortoise.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/lightning_tortoise.c
+
+obj/fire_burner.obj: src/enemy/fire_burner.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/fire_burner.c
+
+obj/high_striker.obj: src/item/high_striker.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/high_striker.c
+
+obj/containment_unit.obj: src/item/containment_unit.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/containment_unit.c
+
+obj/blob_boss.obj: src/boss/blob_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/blob_boss.c
+
+obj/containment_unit_controls.obj: src/item/containment_unit_controls.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/containment_unit_controls.c
+
+obj/ice_spray.obj: src/item/ice_spray.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/ice_spray.c
+
+obj/blending_machine.obj: src/item/blending_machine.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/blending_machine.c
+
+obj/robot.obj: src/item/robot.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/robot.c
+
+obj/anti_gravity_field.obj: src/world/anti_gravity_field.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/world/anti_gravity_field.c
+
+obj/spike_ball.obj: src/item/spike_ball.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/spike_ball.c
+
+obj/error.obj: src/system/error.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/system/error.c
+
+obj/code_door.obj: src/item/code_door.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/code_door.c
+
+obj/code_display.obj: src/item/code_display.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/code_display.c
+
+obj/skull.obj: src/item/skull.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/skull.c
+
+obj/poltergiest.obj: src/enemy/poltergiest.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/poltergiest.c
+
+obj/book.obj: src/enemy/book.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/book.c
+
+obj/moveable_lift.obj: src/item/moveable_lift.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/moveable_lift.c
+
+obj/glass_wall.obj: src/item/glass_wall.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/glass_wall.c
+
+obj/spike_wall.obj: src/enemy/spike_wall.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/spike_wall.c
+
+obj/whirlwind.obj: src/enemy/whirlwind.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/whirlwind.c
+
+obj/large_book.obj: src/enemy/large_book.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/large_book.c
+
+obj/tuning_fork.obj: src/item/tuning_fork.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/tuning_fork.c
+
+obj/pedestal.obj: src/item/pedestal.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/pedestal.c
+
+obj/spike_sphere.obj: src/enemy/spike_sphere.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/spike_sphere.c
+
+obj/cauldron.obj: src/item/cauldron.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/cauldron.c
+
+obj/soul_bottle.obj: src/item/soul_bottle.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/soul_bottle.c
+
+obj/exploding_spike_sphere.obj: src/enemy/exploding_spike_sphere.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/exploding_spike_sphere.c
+
+obj/thunder_cloud.obj: src/enemy/thunder_cloud.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/thunder_cloud.c
+
+obj/instruction_machine.obj: src/item/instruction_machine.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/instruction_machine.c
+
+obj/spirit.obj: src/enemy/spirit.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/spirit.c
+
+obj/black_book.obj: src/boss/black_book.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/black_book.c
+
+obj/mataeus.obj: src/boss/mataeus.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/mataeus.c
+
+obj/mataeus_wall.obj: src/boss/mataeus_wall.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/mataeus_wall.c
+
+obj/mine_cart.obj: src/item/mine_cart.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/mine_cart.c
+
+obj/boulder_boss_2.obj: src/boss/boulder_boss_2.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/boulder_boss_2.c
+
+obj/rock_container.obj: src/item/rock_container.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/rock_container.c
+
+obj/scale.obj: src/item/scale.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/scale.c
+
+obj/lava_geyzer.obj: src/item/lava_geyzer.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/lava_geyzer.c
+
+obj/large_spider.obj: src/enemy/large_spider.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/large_spider.c
+
+obj/crusher.obj: src/item/crusher.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/crusher.c
+
+obj/medal.obj: src/medal.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/medal.c
+
+obj/repellent.obj: src/item/repellent.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/repellent.c
+
+obj/cloud_geyzer.obj: src/item/cloud_geyzer.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/cloud_geyzer.c
+
+obj/ok_menu.obj: src/menu/ok_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/ok_menu.c
+
+obj/huge_spider.obj: src/enemy/huge_spider.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/huge_spider.c
+
+obj/armour_boss.obj: src/boss/armour_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/armour_boss.c
+
+obj/slime_container.obj: src/item/slime_container.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/slime_container.c
+
+obj/final_power_generator.obj: src/item/final_power_generator.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/final_power_generator.c
+
+obj/mirror.obj: src/item/mirror.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/mirror.c
+
+obj/light_source.obj: src/item/light_source.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/light_source.c
+
+obj/light_beam.obj: src/item/light_beam.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/light_beam.c
+
+obj/light_target.obj: src/item/light_target.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/light_target.c
+
+obj/balloon.obj: src/item/balloon.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/balloon.c
+
+obj/scanner.obj: src/enemy/scanner.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/scanner.c
+
+obj/fly_trap.obj: src/enemy/fly_trap.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/fly_trap.c
+
+obj/water_purifier.obj: src/item/water_purifier.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/water_purifier.c
+
+obj/extend_o_grab.obj: src/item/extend_o_grab.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/extend_o_grab.c
+
+obj/mouth_stalk.obj: src/enemy/mouth_stalk.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/mouth_stalk.c
+
+obj/ground_spear.obj: src/enemy/ground_spear.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/ground_spear.c
+
+obj/dragon_fly.obj: src/enemy/dragon_fly.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/dragon_fly.c
+
+obj/sliding_puzzle.obj: src/item/sliding_puzzle.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/sliding_puzzle.c
+
+obj/sliding_puzzle_display.obj: src/item/sliding_puzzle_display.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/sliding_puzzle_display.c
+
+obj/auto_spike_ball.obj: src/enemy/auto_spike_ball.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/auto_spike_ball.c
+
+obj/tread_mill.obj: src/item/tread_mill.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/tread_mill.c
+
+obj/power_meter.obj: src/item/power_meter.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/power_meter.c
+
+obj/gold_centurion.obj: src/enemy/gold_centurion.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/gold_centurion.c
+
+obj/shield_pillar.obj: src/item/shield_pillar.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/shield_pillar.c
+
+obj/crossbow.obj: src/item/crossbow.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/crossbow.c
+
+obj/crossbow_bolt.obj: src/item/crossbow_bolt.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/crossbow_bolt.c
+
+obj/catapult.obj: src/item/catapult.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/catapult.c
+
+obj/stats_menu.obj: src/menu/stats_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/stats_menu.c
+
+obj/awesome_boss.obj: src/boss/awesome_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/awesome_boss.c
+
+obj/awesome_boss_meter.obj: src/boss/awesome_boss_meter.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/awesome_boss_meter.c
+
+obj/evil_edgar.obj: src/boss/evil_edgar.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/evil_edgar.c
+
+obj/fish.obj: src/enemy/fish.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/fish.c
+
+obj/borer_boss.obj: src/boss/borer_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/borer_boss.c
+
+obj/light_pillar.obj: src/item/light_pillar.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/light_pillar.c
+
+obj/exploding_gazer_eye.obj: src/item/exploding_gazer_eye.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/exploding_gazer_eye.c
+
+obj/glass_cage.obj: src/item/glass_cage.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/glass_cage.c
+
+obj/lab_crusher.obj: src/item/lab_crusher.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/lab_crusher.c
+
+obj/exploding_gazer_eye_dud.obj: src/item/exploding_gazer_eye_dud.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/exploding_gazer_eye_dud.c
+
+obj/soul_merger.obj: src/item/soul_merger.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/soul_merger.c
+
+obj/soul_merger_control_panel.obj: src/item/soul_merger_control_panel.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/soul_merger_control_panel.c
+
+obj/fire_tortoise.obj: src/enemy/fire_tortoise.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/fire_tortoise.c
+
+obj/lava_door.obj: src/item/lava_door.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/lava_door.c
+
+obj/dark_summoner.obj: src/enemy/dark_summoner.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/dark_summoner.c
+
+obj/flame_pillar.obj: src/item/flame_pillar.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/flame_pillar.c
+
+obj/phoenix.obj: src/boss/phoenix.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/phoenix.c
+
+obj/pendulum.obj: src/enemy/pendulum.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/pendulum.c
+
+obj/extend_o_grab_button.obj: src/item/extend_o_grab_button.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/extend_o_grab_button.c
+
+obj/puzzle_piece.obj: src/item/puzzle_piece.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/puzzle_piece.c
+
+obj/jigsaw_puzzle.obj: src/item/jigsaw_puzzle.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/jigsaw_puzzle.c
+
+obj/jigsaw_puzzle_display.obj: src/item/jigsaw_puzzle_display.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/jigsaw_puzzle_display.c
+
+obj/magnet.obj: src/item/magnet.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/magnet.c
+
+obj/ice_tortoise.obj: src/enemy/ice_tortoise.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/ice_tortoise.c
+
+obj/splitter.obj: src/enemy/splitter.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/splitter.c
+
+obj/attractor.obj: src/item/attractor.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/attractor.c
+
+obj/buzz_saw.obj: src/enemy/buzz_saw.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/buzz_saw.c
+
+obj/cell_bars.obj: src/item/cell_bars.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/cell_bars.c
+
+obj/sorceror.obj: src/boss/sorceror.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/sorceror.c
+
+obj/centurion_boss.obj: src/boss/centurion_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/centurion_boss.c
+
+obj/sewer_boss.obj: src/boss/sewer_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/sewer_boss.c
+
+obj/item_remover.obj: src/item/item_remover.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/item_remover.c
+
+obj/safe.obj: src/item/safe.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/safe.c
+
+obj/ground_snapper.obj: src/enemy/ground_snapper.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/ground_snapper.c
+
+obj/sasquatch.obj: src/enemy/sasquatch.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/sasquatch.c
+
+obj/icicle.obj: src/enemy/icicle.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/icicle.c
+
+obj/giant_snowball.obj: src/enemy/giant_snowball.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/giant_snowball.c
+
+obj/script_menu.obj: src/menu/script_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/script_menu.c
+
+obj/snow_pile.obj: src/item/snow_pile.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/snow_pile.c
+
+obj/ceiling_creeper.obj: src/enemy/ceiling_creeper.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/ceiling_creeper.c
+
+obj/gas_plant.obj: src/enemy/gas_plant.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/gas_plant.c
+
+obj/centipede.obj: src/enemy/centipede.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/centipede.c
+
+obj/spore_crop.obj: src/item/spore_crop.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/spore_crop.c
+
+obj/spore.obj: src/item/spore.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/spore.c
+
+obj/sludge_pool.obj: src/enemy/sludge_pool.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/sludge_pool.c
+
+obj/vines.obj: src/item/vines.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/vines.c
+
+obj/undead_gazer.obj: src/enemy/undead_gazer.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/undead_gazer.c
+
+obj/slime_potion_pool.obj: src/item/slime_potion_pool.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/slime_potion_pool.c
+
+obj/frog.obj: src/enemy/frog.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/frog.c
+
+obj/master_tortoise.obj: src/enemy/master_tortoise.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/master_tortoise.c
+
+obj/red_ceiling_creeper.obj: src/enemy/red_ceiling_creeper.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/red_ceiling_creeper.c
+
+obj/rampaging_master_tortoise.obj: src/enemy/rampaging_master_tortoise.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/rampaging_master_tortoise.c
+
+obj/cheat_menu.obj: src/menu/cheat_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/cheat_menu.c
+
+obj/monster_skull.obj: src/item/monster_skull.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/monster_skull.c
+
+obj/cave_boss.obj: src/boss/cave_boss.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/cave_boss.c
+
+obj/apple_tree.obj: src/item/apple_tree.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/apple_tree.c
+
+obj/apple.obj: src/item/apple.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/apple.c
+
+obj/one_way_door.obj: src/item/one_way_door.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/one_way_door.c
+
+obj/colour_pot.obj: src/item/colour_pot.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/colour_pot.c
+
+obj/colour_display.obj: src/item/colour_display.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/colour_display.c
+
+obj/phase_door.obj: src/item/phase_door.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/phase_door.c
+
+obj/mastermind_display.obj: src/item/mastermind_display.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/mastermind_display.c
+
+obj/mastermind.obj: src/item/mastermind.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/mastermind.c
+
+obj/iron_ball.obj: src/enemy/iron_ball.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/iron_ball.c
+
+obj/memory_match.obj: src/item/memory_match.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/memory_match.c
+
+obj/memory_match_display.obj: src/item/memory_match_display.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/memory_match_display.c
+
+obj/hoover.obj: src/enemy/hoover.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/hoover.c
+
+obj/black_book_2.obj: src/boss/black_book_2.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/black_book_2.c
+
+obj/drawbridge_pulley.obj: src/item/drawbridge_pulley.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/drawbridge_pulley.c
+
+obj/drawbridge_anchor.obj: src/item/drawbridge_anchor.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/drawbridge_anchor.c
+
+obj/giant_ceiling_creeper.obj: src/enemy/giant_ceiling_creeper.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/giant_ceiling_creeper.c
+
+obj/baby_salamander.obj: src/enemy/baby_salamander.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/baby_salamander.c
+
+obj/safe_combination.obj: src/item/safe_combination.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/safe_combination.c
+
+obj/grimlore.obj: src/boss/grimlore.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/grimlore.c
+
+obj/grimlore_artifact.obj: src/item/grimlore_artifact.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/grimlore_artifact.c
+
+obj/magic_missile.obj: src/enemy/magic_missile.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/magic_missile.c
+
+obj/grimlore_summon_spell.obj: src/boss/grimlore_summon_spell.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/grimlore_summon_spell.c
+
+obj/hidden_passage_wall.obj: src/item/hidden_passage_wall.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/hidden_passage_wall.c
+
+obj/poison_meat.obj: src/item/poison_meat.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/poison_meat.c
+
+obj/train.obj: src/item/train.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/train.c
+
+obj/train_track.obj: src/item/train_track.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/train_track.c
+
+obj/flame_statue.obj: src/enemy/flame_statue.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/flame_statue.c
+
+obj/armour_changer.obj: src/enemy/armour_changer.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/armour_changer.c
+
+obj/credits.obj: src/credits.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/credits.c
+
+obj/black_book_3.obj: src/boss/black_book_3.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/black_book_3.c
+
+obj/sorceror_2.obj: src/boss/sorceror_2.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/sorceror_2.c
+
+obj/sorceror_dark_summoner.obj: src/enemy/sorceror_dark_summoner.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/sorceror_dark_summoner.c
+
+obj/sorceror_floor.obj: src/boss/sorceror_floor.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/sorceror_floor.c
+
+obj/medals_menu.obj: src/menu/medals_menu.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/menu/medals_menu.c
+
+obj/skull_door.obj: src/enemy/skull_door.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/skull_door.c
+
+obj/ghost.obj: src/enemy/ghost.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/ghost.c
+
+obj/slug.obj: src/enemy/slug.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/slug.c
+
+obj/portable_save.obj: src/item/portable_save.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/portable_save.c
+
+obj/crypt_skull.obj: src/enemy/crypt_skull.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/crypt_skull.c
+
+obj/skeleton.obj: src/enemy/skeleton.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/skeleton.c
+
+obj/bell_rope.obj: src/item/bell_rope.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/bell_rope.c
+
+obj/music_sheet_display.obj: src/item/music_sheet_display.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/music_sheet_display.c
+
+obj/title.obj: src/title.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/title.c
+
+obj/azriel.obj: src/boss/azriel.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/azriel.c
+
+obj/zombie.obj: src/enemy/zombie.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/enemy/zombie.c
+
+obj/mini_gargoyle.obj: src/boss/mini_gargoyle.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/mini_gargoyle.c
+
+obj/gargoyle.obj: src/boss/gargoyle.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/gargoyle.c
+
+obj/chaos.obj: src/boss/chaos.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/chaos.c
+
+obj/chaos_vine.obj: src/boss/chaos_vine.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/chaos_vine.c
+
+obj/i18n.obj: src/i18n.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/i18n.c
+
+obj/azriel_grave.obj: src/boss/azriel_grave.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/boss/azriel_grave.c
+
+obj/chaos_chain_base.obj: src/item/chaos_chain_base.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/item/chaos_chain_base.c
+
+obj/save_png.obj: src/graphics/save_png.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/save_png.c
+
+obj/texture_cache.obj: src/graphics/texture_cache.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/graphics/texture_cache.c
+
+obj/strtok_r.obj: src/strtok_r.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/strtok_r.c
+
+obj/draw.obj: src/draw.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/draw.c
+
+obj/main.obj: src/main.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/main.c
+
+obj/pak_creator.obj: src/pak_creator.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/pak_creator.c
+
+obj/sdl3_mixer_compat.obj: src/sdl3_mixer_compat.c
+	@mkdir -p obj
+	$(CC) $(CFLAGS) -c -o $@ src/sdl3_mixer_compat.c

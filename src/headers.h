@@ -43,11 +43,19 @@ Foundation, 51 Franklin Street, Suite 500, Boston, MA 02110-1335, USA.
 	#include <windows.h>
 #endif
 
-#include "SDL2/SDL.h"
-#include "SDL2/SDL_endian.h"
-#include "SDL2/SDL_image.h"
-#include "SDL2/SDL_mixer.h"
-#include "SDL2/SDL_ttf.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_endian.h>
+#include <SDL3_image/SDL_image.h>
+#include "sdl3_mixer_compat.h"
+#include "sdl3_render_compat.h"
+#include "sdl3_surface_compat.h"
+#include "sdl3_window_compat.h"
+#include "sdl3_io_compat.h"
+#include <SDL3_ttf/SDL_ttf.h>
 
 #include "structs.h"
 #include "i18n.h"

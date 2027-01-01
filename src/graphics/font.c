@@ -30,7 +30,7 @@ TTF_Font *loadFont(char *name, int size)
 
 	if (font == NULL)
 	{
-		printf("Failed to open Font %s: %s\n", name, TTF_GetError());
+		printf("Failed to open Font %s: %s\n", name, SDL_GetError());
 
 		cleanup(1);
 	}
@@ -44,7 +44,7 @@ TTF_Font *loadCustomFont(char *name, int size)
 
 	if (font == NULL)
 	{
-		printf("Failed to open Font %s: %s\n", name, TTF_GetError());
+		printf("Failed to open Font %s: %s\n", name, SDL_GetError());
 
 		cleanup(1);
 	}
@@ -130,7 +130,7 @@ void drawString(char *text, int x, int y, TTF_Font *font, int centerX, int cente
 
 	/* Use SDL_TTF to generate a string image, this returns an SDL_Surface */
 
-	surface = TTF_RenderText_Blended(font, text, foregroundcolour);
+	surface = TTF_RenderText_Blended(font, text, 0, foregroundcolour);
 
 	if (surface == NULL)
 	{
@@ -148,7 +148,7 @@ void drawString(char *text, int x, int y, TTF_Font *font, int centerX, int cente
 	
 	texture = convertSurfaceToTexture(surface, TRUE);
 
-	SDL_RenderCopy(game.renderer, texture->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, texture->texture, NULL, &dest);
 
 	/* Free the generated string image */
 	
@@ -172,7 +172,7 @@ SDL_Surface *generateTextSurface(char *text, TTF_Font *font, int fr, int fg, int
 
 	/* Use SDL_TTF to generate a string image, this returns an SDL_Texture */
 
-	textSurface = TTF_RenderUTF8_Shaded(font, text, foregroundcolour, backgroundcolour);
+	textSurface = TTF_RenderText_Shaded(font, text, 0, foregroundcolour, backgroundcolour);
 
 	if (textSurface == NULL)
 	{
@@ -185,7 +185,7 @@ SDL_Surface *generateTextSurface(char *text, TTF_Font *font, int fr, int fg, int
 	
 	SDL_BlitSurface(textSurface, NULL, backgroundSurface, NULL);
 	
-	SDL_FreeSurface(textSurface);
+	SDL_DestroySurface(textSurface);
 
 	/* Return the generated string image */
 
@@ -208,14 +208,14 @@ SDL_Surface *generateTransparentTextSurface(char *text, TTF_Font *font, int fr, 
 
 		/* Use SDL_TTF to generate a string image, this returns an SDL_Texture */
 
-		surface = TTF_RenderUTF8_Solid(font, text, foregroundcolour);
+		surface = TTF_RenderText_Solid(font, text, 0, foregroundcolour);
 
 		TTF_SetFontStyle(font, TTF_STYLE_NORMAL);
 	}
 
 	else
 	{
-		surface = TTF_RenderUTF8_Blended(font, text, foregroundcolour);
+		surface = TTF_RenderText_Blended(font, text, 0, foregroundcolour);
 	}
 
 	if (surface == NULL)

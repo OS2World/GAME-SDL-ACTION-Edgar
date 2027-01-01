@@ -545,21 +545,21 @@ void showMedal(int medalType, char *message)
 	
 	SDL_SetRenderTarget(game.renderer, targetTexture->texture);
 
-	SDL_RenderCopy(game.renderer, medalTexture->texture, NULL, NULL);
+	CompatRenderCopy(game.renderer, medalTexture->texture, NULL, NULL);
 
 	dest.x = 5 + BORDER_PADDING;
 	dest.y = medalTexture->h / 2 - hud.medalSurface[medalType]->h / 2;
 	dest.w = hud.medalSurface[medalType]->w;
 	dest.h = hud.medalSurface[medalType]->h;
 
-	SDL_RenderCopy(game.renderer, hud.medalSurface[medalType]->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, hud.medalSurface[medalType]->texture, NULL, &dest);
 
 	dest.x = hud.medalSurface[medalType]->w + 13 + BORDER_PADDING;
 	dest.y = medalTexture->h / 2 - textTexture->h / 2;
 	dest.w = textTexture->w;
 	dest.h = textTexture->h;
 
-	SDL_RenderCopy(game.renderer, textTexture->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, textTexture->texture, NULL, &dest);
 
 	hud.medalTextSurface = targetTexture;
 

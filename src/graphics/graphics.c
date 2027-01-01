@@ -95,7 +95,7 @@ Texture *convertSurfaceToTexture(SDL_Surface *surface, int delete)
 
 	if (delete == TRUE)
 	{
-		SDL_FreeSurface(surface);
+		SDL_DestroySurface(surface);
 	}
 
 	return textureWrapper;
@@ -108,7 +108,7 @@ Texture *createTexture(int width, int height, int r, int g, int b)
 
 	surface = createSurface(width, height, FALSE);
 
-	SDL_FillRect(surface, NULL, SDL_MapRGB(surface->format, r, g, b));
+	SDL_FillSurfaceRect(surface, NULL, SDL_MapSurfaceRGB(surface, r, g, b));
 
 	texture = convertSurfaceToTexture(surface, TRUE);
 
@@ -175,7 +175,7 @@ void drawImage(Texture *image, int x, int y, int flip, int alpha)
 
 	/* Blit the entire image onto the screen at coordinates x and y */
 
-	SDL_RenderCopyEx(game.renderer, image->texture, NULL, &dest, 0, NULL, flip == TRUE ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+	CompatRenderCopyEx(game.renderer, image->texture, NULL, &dest, 0, NULL, flip == TRUE ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 
 	SDL_SetTextureAlphaMod(image->texture, 255);
 }
@@ -199,7 +199,7 @@ void drawClippedImage(Texture *image, int srcX, int srcY, int destX, int destY, 
 	dest.w = width;
 	dest.h = height;
 
-	SDL_RenderCopy(game.renderer, image->texture, &src, &dest);
+	CompatRenderCopy(game.renderer, image->texture, &src, &dest);
 }
 
 void drawBoxToSurface(SDL_Surface *surface, int x, int y, int w, int h, int r, int g, int b)
@@ -207,14 +207,14 @@ void drawBoxToSurface(SDL_Surface *surface, int x, int y, int w, int h, int r, i
 	SDL_Rect rect;
 	Uint32 colour;
 
-	colour = SDL_MapRGB(surface->format, r, g, b);
+	colour = SDL_MapSurfaceRGB(surface, r, g, b);
 
 	rect.x = x;
 	rect.y = y;
 	rect.w = w;
 	rect.h = h;
 
-	SDL_FillRect(surface, &rect, colour);
+	SDL_FillSurfaceRect(surface, &rect, colour);
 }
 
 void drawBox(int x, int y, int w, int h, int r, int g, int b, int a)
@@ -228,7 +228,7 @@ void drawBox(int x, int y, int w, int h, int r, int g, int b, int a)
 	rect.w = w;
 	rect.h = h;
 
-	SDL_RenderFillRect(game.renderer, &rect);
+	CompatRenderFillRect(game.renderer, &rect);
 }
 
 void drawBoxToMap(int x, int y, int w, int h, int r, int g, int b)
@@ -244,7 +244,7 @@ void drawBoxToMap(int x, int y, int w, int h, int r, int g, int b)
 	{
 		SDL_SetRenderDrawColor(game.renderer, r, g, b, 255);
 
-		SDL_RenderFillRect(game.renderer, &rect);
+		CompatRenderFillRect(game.renderer, &rect);
 	}
 }
 
@@ -288,7 +288,7 @@ void drawLine(int x1, int y1, int x2, int y2, int r, int g, int b)
 	startX = getMapStartX();
 	startY = getMapStartY();
 
-	SDL_RenderGetClipRect(game.renderer, &clipRect);
+	SDL_GetRenderClipRect(game.renderer, &clipRect);
 
 	clipX = clipRect.x;
 	clipY = clipRect.y;
@@ -388,7 +388,7 @@ void drawColouredLine(int x1, int y1, int x2, int y2, Colour colour1, Colour col
 	startX = getMapStartX();
 	startY = getMapStartY();
 
-	SDL_RenderGetClipRect(game.renderer, &clipRect);
+	SDL_GetRenderClipRect(game.renderer, &clipRect);
 
 	clipX = clipRect.x;
 	clipY = clipRect.y;
@@ -506,13 +506,13 @@ void drawCircle(int x, int y, int radius, int r, int g, int b)
 
     while (xx >= yy)
     {
-		SDL_RenderDrawLine(game.renderer, x - xx, y + yy, x + xx, y + yy);
+		SDL_RenderLine(game.renderer, x - xx, y + yy, x + xx, y + yy);
 
-		SDL_RenderDrawLine(game.renderer, x - yy, y - xx, x + yy, y - xx);
+		SDL_RenderLine(game.renderer, x - yy, y - xx, x + yy, y - xx);
 
-		SDL_RenderDrawLine(game.renderer, x - xx, y - yy, x + xx, y - yy);
+		SDL_RenderLine(game.renderer, x - xx, y - yy, x + xx, y - yy);
 
-		SDL_RenderDrawLine(game.renderer, x - yy, y + xx, x + yy, y + xx);
+		SDL_RenderLine(game.renderer, x - yy, y + xx, x + yy, y + xx);
 
         if (err <= 0)
         {
@@ -548,7 +548,7 @@ void drawCircleFromSurface(int x, int y, int radius)
 
     if (rect.h > 0)
     {
-    	SDL_RenderFillRect(game.renderer, &rect);
+    	CompatRenderFillRect(game.renderer, &rect);
     }
 
     rect.x = 0;
@@ -558,26 +558,26 @@ void drawCircleFromSurface(int x, int y, int radius)
 
     if (rect.h > 0)
     {
-    	SDL_RenderFillRect(game.renderer, &rect);
+    	CompatRenderFillRect(game.renderer, &rect);
     }
 
     while (xx >= yy)
     {
-		SDL_RenderDrawLine(game.renderer, 0, y + yy, x - xx, y + yy);
+		SDL_RenderLine(game.renderer, 0, y + yy, x - xx, y + yy);
 
-		SDL_RenderDrawLine(game.renderer, x + xx, y + yy, SCREEN_WIDTH, y + yy);
+		SDL_RenderLine(game.renderer, x + xx, y + yy, SCREEN_WIDTH, y + yy);
 
-		SDL_RenderDrawLine(game.renderer, 0, y - xx, x - yy, y - xx);
+		SDL_RenderLine(game.renderer, 0, y - xx, x - yy, y - xx);
 
-		SDL_RenderDrawLine(game.renderer, x + yy, y - xx, SCREEN_WIDTH, y - xx);
+		SDL_RenderLine(game.renderer, x + yy, y - xx, SCREEN_WIDTH, y - xx);
 
-		SDL_RenderDrawLine(game.renderer, 0, y - yy, x - xx, y - yy);
+		SDL_RenderLine(game.renderer, 0, y - yy, x - xx, y - yy);
 
-		SDL_RenderDrawLine(game.renderer, x + xx, y - yy, SCREEN_WIDTH, y - yy);
+		SDL_RenderLine(game.renderer, x + xx, y - yy, SCREEN_WIDTH, y - yy);
 
-		SDL_RenderDrawLine(game.renderer, 0, y + xx, x - yy, y + xx);
+		SDL_RenderLine(game.renderer, 0, y + xx, x - yy, y + xx);
 
-		SDL_RenderDrawLine(game.renderer, x + yy, y + xx, SCREEN_WIDTH, y + xx);
+		SDL_RenderLine(game.renderer, x + yy, y + xx, SCREEN_WIDTH, y + xx);
 
         if (err <= 0)
         {
@@ -604,9 +604,9 @@ Texture *addBorder(SDL_Surface *surface, int r, int g, int b, int br, int bg, in
 
 	newSurface = createSurface(surface->w + BORDER_PADDING * 2, surface->h + BORDER_PADDING * 2, FALSE);
 
-	colour = SDL_MapRGB(surface->format, r, g, b);
+	colour = SDL_MapSurfaceRGB(surface, r, g, b);
 
-	SDL_FillRect(newSurface, NULL, SDL_MapRGB(newSurface->format, br, bg, bb));
+	SDL_FillSurfaceRect(newSurface, NULL, SDL_MapSurfaceRGB(newSurface, br, bg, bb));
 
 	rect.x = BORDER_PADDING;
 	rect.y = BORDER_PADDING;
@@ -622,7 +622,7 @@ Texture *addBorder(SDL_Surface *surface, int r, int g, int b, int br, int bg, in
 	rect.w = newSurface->w;
 	rect.h = 1;
 
-	SDL_FillRect(newSurface, &rect, colour);
+	SDL_FillSurfaceRect(newSurface, &rect, colour);
 
 	/* Left */
 
@@ -631,7 +631,7 @@ Texture *addBorder(SDL_Surface *surface, int r, int g, int b, int br, int bg, in
 	rect.w = 1;
 	rect.h = newSurface->h;
 
-	SDL_FillRect(newSurface, &rect, colour);
+	SDL_FillSurfaceRect(newSurface, &rect, colour);
 
 	/* Right */
 
@@ -640,7 +640,7 @@ Texture *addBorder(SDL_Surface *surface, int r, int g, int b, int br, int bg, in
 	rect.w = 1;
 	rect.h = newSurface->h;
 
-	SDL_FillRect(newSurface, &rect, colour);
+	SDL_FillSurfaceRect(newSurface, &rect, colour);
 
 	/* Bottom */
 
@@ -649,13 +649,43 @@ Texture *addBorder(SDL_Surface *surface, int r, int g, int b, int br, int bg, in
 	rect.w = newSurface->w;
 	rect.h = 1;
 
-	SDL_FillRect(newSurface, &rect, colour);
+	SDL_FillSurfaceRect(newSurface, &rect, colour);
 
-	SDL_FreeSurface(surface);
+	SDL_DestroySurface(surface);
 
 	texture = convertSurfaceToTexture(newSurface, TRUE);
 
 	return texture;
+}
+
+/* SDL3 hands back a new surface at the window's size: scale the game picture to the one wanted */
+static void readScreen(SDL_Surface *dest)
+{
+	SDL_FRect area;
+	SDL_Rect rect;
+	SDL_Surface *screen;
+
+	SDL_GetRenderLogicalPresentationRect(game.renderer, &area);
+
+	rect.x = (int)area.x;
+	rect.y = (int)area.y;
+	rect.w = (int)area.w;
+	rect.h = (int)area.h;
+
+	SDL_SetRenderLogicalPresentation(game.renderer, 0, 0, SDL_LOGICAL_PRESENTATION_DISABLED);
+
+	screen = SDL_RenderReadPixels(game.renderer, rect.w > 0 ? &rect : NULL);
+
+	SDL_SetRenderLogicalPresentation(game.renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+
+	if (screen != NULL)
+	{
+		SDL_SetSurfaceBlendMode(screen, SDL_BLENDMODE_NONE);
+
+		SDL_BlitSurfaceScaled(screen, NULL, dest, NULL, SDL_SCALEMODE_NEAREST);
+
+		SDL_DestroySurface(screen);
+	}
 }
 
 Texture *copyScreen()
@@ -667,7 +697,7 @@ Texture *copyScreen()
 
 	SDL_SetRenderDrawColor(game.renderer, 255, 255, 255, 255);
 
-	SDL_RenderReadPixels(game.renderer, NULL, SDL_PIXELFORMAT_ARGB8888, tempSurface->pixels, tempSurface->pitch);
+	readScreen(tempSurface);
 
 	texture = convertSurfaceToTexture(tempSurface, TRUE);
 
@@ -693,7 +723,7 @@ void drawHitBox(int startX, int startY, int w, int h)
 
 	image = createSurface(w, h, FALSE);
 
-	red = SDL_MapRGB(image->format, 255, 0, 0);
+	red = SDL_MapSurfaceRGB(image, 255, 0, 0);
 
 	if (SDL_MUSTLOCK(image))
 	{
@@ -733,7 +763,7 @@ void drawHitBox(int startX, int startY, int w, int h)
 	dest.w = image->w;
 	dest.h = image->h;
 
-	SDL_RenderCopy(game.renderer, texture->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, texture->texture, NULL, &dest);
 
 	destroyTexture(texture);
 }
@@ -742,7 +772,7 @@ Texture *convertImageToWhite(SDL_Surface *image, int delete)
 {
 	unsigned char r, g, b, a;
 	int x, y;
-	Uint32 white = SDL_MapRGB(image->format, 255, 255, 255);
+	Uint32 white = SDL_MapSurfaceRGB(image, 255, 255, 255);
 	Uint32 pixel;
 	SDL_Surface *whiteImage;
 	Texture *texture;
@@ -760,7 +790,7 @@ Texture *convertImageToWhite(SDL_Surface *image, int delete)
 		{
 			pixel = getPixel(image, x, y);
 
-			SDL_GetRGBA(pixel, image->format, &r, &g, &b, &a);
+			SDL_GetRGBA(pixel, SDL_GetPixelFormatDetails(image->format), SDL_GetSurfacePalette(image), &r, &g, &b, &a);
 			
 			if (a == 255)
 			{
@@ -810,7 +840,7 @@ EntityList *createPixelsFromSprite(Sprite *sprite)
 		{
 			pixel = getPixel(image, x, y);
 
-			SDL_GetRGBA(pixel, image->format, &r, &g, &b, &a);
+			SDL_GetRGBA(pixel, SDL_GetPixelFormatDetails(image->format), SDL_GetSurfacePalette(image), &r, &g, &b, &a);
 
 			if (a != 0)
 			{
@@ -835,7 +865,7 @@ EntityList *createPixelsFromSprite(Sprite *sprite)
 		SDL_UnlockSurface(image);
 	}
 
-	SDL_FreeSurface(image);
+	SDL_DestroySurface(image);
 
 	return list;
 }
@@ -859,12 +889,12 @@ SDL_Surface *createSurface(int width, int height, int useDefaults)
 
 	if (useDefaults == TRUE)
 	{
-		newSurface = SDL_CreateRGBSurface(0, width, height, 32, 0, 0, 0, 0);
+		newSurface = CompatCreateRGBSurface(0, width, height, 32, 0, 0, 0, 0);
 	}
 	
 	else
 	{
-		newSurface = SDL_CreateRGBSurface(0, width, height, 32, rmask, gmask, bmask, amask);
+		newSurface = CompatCreateRGBSurface(0, width, height, 32, rmask, gmask, bmask, amask);
 	}
 
 	if (newSurface == NULL)
@@ -877,7 +907,7 @@ SDL_Surface *createSurface(int width, int height, int useDefaults)
 
 static Uint32 getPixel(SDL_Surface *surface, int x, int y)
 {
-	int bpp = surface->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(surface->format);
 
 	Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 
@@ -916,12 +946,12 @@ static void putPixel(int x, int y, Colour colour)
 {
 	SDL_SetRenderDrawColor(game.renderer, colour.r, colour.g, colour.b, colour.a);
 
-	SDL_RenderDrawPoint(game.renderer, x, y);
+	SDL_RenderPoint(game.renderer, x, y);
 }
 
 static void putPixelToSurface(SDL_Surface *surface, int x, int y, Uint32 pixel)
 {
-	int bpp = surface->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(surface->format);
 
 	Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 
@@ -975,7 +1005,7 @@ void takeScreenshot()
 
 	tempSurface = createSurface(SCREEN_WIDTH, SCREEN_HEIGHT, TRUE);
 
-	SDL_RenderReadPixels(game.renderer, NULL, SDL_PIXELFORMAT_ARGB8888, tempSurface->pixels, tempSurface->pitch);
+	readScreen(tempSurface);
 
 	if (strlen(screenshotPath) != 0)
 	{
@@ -986,7 +1016,7 @@ void takeScreenshot()
 		savePNG(tempSurface, filename);
 	}
 
-	SDL_FreeSurface(tempSurface);
+	SDL_DestroySurface(tempSurface);
 }
 
 void takeSingleScreenshot(char *name)
@@ -995,9 +1025,9 @@ void takeSingleScreenshot(char *name)
 
 	tempSurface = createSurface(SCREEN_WIDTH, SCREEN_HEIGHT, TRUE);
 
-	SDL_RenderReadPixels(game.renderer, NULL, SDL_PIXELFORMAT_ARGB8888, tempSurface->pixels, tempSurface->pitch);
+	readScreen(tempSurface);
 
 	savePNG(tempSurface, name);
 
-	SDL_FreeSurface(tempSurface);
+	SDL_DestroySurface(tempSurface);
 }

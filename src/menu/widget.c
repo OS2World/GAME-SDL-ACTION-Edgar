@@ -277,7 +277,7 @@ static SDL_Surface *createWidgetText(char *msg, TTF_Font *font, int fr, int fg, 
 
 		w += surface[i]->w;
 
-		SDL_FreeSurface(surface[i]);
+		SDL_DestroySurface(surface[i]);
 
 		if (lineBreaks[i] == TRUE)
 		{

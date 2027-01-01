@@ -34,3 +34,11 @@ tmpsave
 upload.sh
 obj
 *.exe
+
+# OS/2 build
+obj/
+*.exe
+*.dll
+*.map
+*.log
+run_test.cmd

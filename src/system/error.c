@@ -58,6 +58,14 @@ void showErrorAndExit(char *fmt, ...)
 
 	game.status = IN_ERROR;
 
+	/* without a font or a renderer the error screen can't be drawn */
+	if (game.font == NULL || game.renderer == NULL)
+	{
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "The Legend of Edgar", text, game.window);
+
+		exit(1);
+	}
+
 	if (game.font != NULL)
 	{
 		surface = generateTextSurface(_("The Legend of Edgar has encountered the following error"), game.font, 0, 220, 0, 0, 0, 0);
@@ -99,7 +107,7 @@ void showErrorAndExit(char *fmt, ...)
 	dest.w = title->w;
 	dest.h = title->h;
 
-	SDL_RenderCopy(game.renderer, title->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, title->texture, NULL, &dest);
 
 	y += title->h + 15;
 
@@ -108,7 +116,7 @@ void showErrorAndExit(char *fmt, ...)
 	dest.w = error1->w;
 	dest.h = error1->h;
 
-	SDL_RenderCopy(game.renderer, error1->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, error1->texture, NULL, &dest);
 
 	y += error1->h + 15;
 
@@ -117,7 +125,7 @@ void showErrorAndExit(char *fmt, ...)
 	dest.w = error2->w;
 	dest.h = error2->h;
 
-	SDL_RenderCopy(game.renderer, error2->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, error2->texture, NULL, &dest);
 
 	y += error2->h + 15;
 
@@ -126,7 +134,7 @@ void showErrorAndExit(char *fmt, ...)
 	dest.w = error3->w;
 	dest.h = error3->h;
 
-	SDL_RenderCopy(game.renderer, error3->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, error3->texture, NULL, &dest);
 
 	destroyTexture(title);
 	destroyTexture(error1);
@@ -150,7 +158,7 @@ static void drawError()
 
 		clearScreen(0, 0, 0);
 
-		SDL_RenderCopy(game.renderer, game.tempSurface->texture, NULL, NULL);
+		CompatRenderCopy(game.renderer, game.tempSurface->texture, NULL, NULL);
 
 		/* Swap the buffers */
 

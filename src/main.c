@@ -57,6 +57,12 @@ int main(int argc, char *argv[])
 	int go, i, mapID, loadSlot, recordingID, replayingID;
 	int joystick, showCredits, languageID;
 
+	#ifdef __OS2__
+	freopen("edgar.log", "w", stdout);
+	freopen("edgar.log", "a", stderr);
+	setvbuf(stdout, NULL, _IOLBF, 1024);
+	#endif
+
 	go = TRUE;
 
 	loadSlot = -1;

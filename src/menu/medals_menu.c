@@ -54,14 +54,14 @@ void drawMedalsMenu()
 	rect.w = menu.w;
 	rect.h = menu.h;
 
-	SDL_RenderSetClipRect(game.renderer, &rect);
+	SDL_SetRenderClipRect(game.renderer, &rect);
 
 	for (i=0;i<menu.widgetCount;i++)
 	{
 		drawWidget(menu.widgets[i], &menu, -1);
 	}
 
-	SDL_RenderSetClipRect(game.renderer, NULL);
+	SDL_SetRenderClipRect(game.renderer, NULL);
 }
 
 static void doMenu()

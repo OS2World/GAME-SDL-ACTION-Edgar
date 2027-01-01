@@ -333,7 +333,7 @@ char *loadResources(char *buffer)
 			line[strlen(line) - 1] = '\0';
 		}
 
-		if (line[0] == '#' || line[0] == '\n')
+		if (line[0] == '#' || line[0] == '\n' || line[0] == '\0' || line[0] == '\r')
 		{
 			line = strtok_r(NULL, "\n", &savePtr);
 

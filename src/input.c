@@ -45,32 +45,39 @@ void getInput(int gameType)
 
 		switch (event.type)
 		{
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				cleanup(0);
 			break;
 
-			case SDL_WINDOWEVENT:
-				switch (event.window.event)
+			case SDL_EVENT_WINDOW_FOCUS_LOST:
+				focusLost();
+			break;
+			
+			case SDL_EVENT_JOYSTICK_ADDED:
+				if (game.joystick == NULL)
 				{
-					case SDL_WINDOWEVENT_FOCUS_LOST:
-						focusLost();
-					break;
+					addJoystick(0);
 				}
 			break;
 			
-			case SDL_JOYDEVICEADDED:
-				addJoystick(event.jdevice.which);
-			break;
-			
-			case SDL_JOYDEVICEREMOVED:
-				if (removeJoystick(event.jdevice.which) == TRUE)
+			case SDL_EVENT_JOYSTICK_REMOVED:
+				if (game.joystick != NULL && SDL_GetJoystickID(game.joystick) == event.jdevice.which && removeJoystick(0) == TRUE)
 				{
 					focusLost();
 				}
 			break;
 
-			case SDL_KEYDOWN:
-				key = event.key.keysym.sym;
+			case SDL_EVENT_KEY_DOWN:
+				key = event.key.key;
+
+				/* OS2Play: Alt+Enter switches between full screen and window */
+				if (key == SDLK_RETURN && (event.key.mod & SDL_KMOD_ALT))
+				{
+					game.fullscreen = game.fullscreen == TRUE ? FALSE : TRUE;
+					toggleFullScreen();
+					key = -1;
+					break;
+				}
 
 				input.lastPressedKey = key;
 
@@ -229,8 +236,8 @@ void getInput(int gameType)
 				}
 			break;
 
-			case SDL_KEYUP:
-				key = event.key.keysym.sym;
+			case SDL_EVENT_KEY_UP:
+				key = event.key.key;
 
 				if (key == control.button[CONTROL_LEFT])
 				{
@@ -344,7 +351,7 @@ void getInput(int gameType)
 				}
 			break;
 
-			case SDL_MOUSEBUTTONDOWN:
+			case SDL_EVENT_MOUSE_BUTTON_DOWN:
 				switch(event.button.button)
 				{
 					case SDL_BUTTON_LEFT:
@@ -360,7 +367,7 @@ void getInput(int gameType)
 				}
 			break;
 
-			case SDL_MOUSEBUTTONUP:
+			case SDL_EVENT_MOUSE_BUTTON_UP:
 				switch(event.button.button)
 				{
 					case SDL_BUTTON_LEFT:
@@ -376,7 +383,7 @@ void getInput(int gameType)
 				}
 			break;
 
-			case SDL_JOYBUTTONDOWN:
+			case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
 				key = event.jbutton.button;
 
 				key = -(key + 1000);
@@ -473,7 +480,7 @@ void getInput(int gameType)
 				}
 			break;
 
-			case SDL_JOYBUTTONUP:
+			case SDL_EVENT_JOYSTICK_BUTTON_UP:
 				key = event.jbutton.button;
 
 				key = -(key + 1000);
@@ -540,7 +547,7 @@ void getInput(int gameType)
 				}
 			break;
 
-			case SDL_JOYAXISMOTION:
+			case SDL_EVENT_JOYSTICK_AXIS_MOTION:
 				if (event.jaxis.axis == 0)
 				{
 					if (event.jaxis.value < -control.deadZone)
@@ -606,7 +613,17 @@ void getInput(int gameType)
 
 	/* Get the mouse coordinates */
 
-	SDL_GetMouseState(&input.mouseX, &input.mouseY);
+	{
+		float windowX, windowY, gameX, gameY;
+
+		/* window position to game position: the picture may be scaled and letterboxed */
+		SDL_GetMouseState(&windowX, &windowY);
+
+		SDL_RenderCoordinatesFromWindow(game.renderer, windowX, windowY, &gameX, &gameY);
+
+		input.mouseX = (int)gameX;
+		input.mouseY = (int)gameY;
+	}
 
 	if (game.paused == FALSE)
 	{
@@ -690,19 +707,19 @@ void resetControls(int editor)
 		control.button[CONTROL_NEXT] = SDLK_PERIOD;
 		control.button[CONTROL_PREVIOUS] = SDLK_COMMA;
 		control.button[CONTROL_ATTACK] = SDLK_LCTRL;
-		control.button[CONTROL_INVENTORY] = SDLK_z;
-		control.button[CONTROL_ACTIVATE] = SDLK_a;
-		control.button[CONTROL_INTERACT] = SDLK_c;
-		control.button[CONTROL_PAUSE] = SDLK_p;
+		control.button[CONTROL_INVENTORY] = SDLK_Z;
+		control.button[CONTROL_ACTIVATE] = SDLK_A;
+		control.button[CONTROL_INTERACT] = SDLK_C;
+		control.button[CONTROL_PAUSE] = SDLK_P;
 		control.button[CONTROL_BLOCK] = SDLK_LALT;
 
 		if (editor == TRUE)
 		{
-			control.button[CONTROL_SAVE] = SDLK_s;
-			control.button[CONTROL_LOAD] = SDLK_l;
-			control.button[CONTROL_TOGGLE] = SDLK_e;
-			control.button[CONTROL_CUT] = SDLK_x;
-			control.button[CONTROL_SNAP] = SDLK_g;
+			control.button[CONTROL_SAVE] = SDLK_S;
+			control.button[CONTROL_LOAD] = SDLK_L;
+			control.button[CONTROL_TOGGLE] = SDLK_E;
+			control.button[CONTROL_CUT] = SDLK_X;
+			control.button[CONTROL_SNAP] = SDLK_G;
 		}
 	}
 
@@ -727,15 +744,15 @@ int getSingleInput()
 	{
 		switch (event.type)
 		{
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				cleanup(0);
 			break;
 
-			case SDL_KEYDOWN:
-				key = event.key.keysym.sym;
+			case SDL_EVENT_KEY_DOWN:
+				key = event.key.key;
 			break;
 
-			case SDL_JOYBUTTONDOWN:
+			case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
 				key = event.jbutton.button;
 
 				key = -(key + 1000);

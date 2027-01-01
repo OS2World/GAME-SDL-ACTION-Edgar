@@ -305,7 +305,7 @@ Texture *createDialogBox(char *title, char *msg)
 
 		w += surface[i]->w;
 
-		SDL_FreeSurface(surface[i]);
+		SDL_DestroySurface(surface[i]);
 
 		if (lineBreaks[i] == TRUE)
 		{

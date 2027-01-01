@@ -62,6 +62,11 @@ void initPakFile()
 		offset = SWAP32(offset);
 		fileCount = SWAP32(fileCount);
 
+		if (fileCount <= 0 || fileCount > 100000)
+		{
+			showErrorAndExit("The data file is damaged (%d entries)", fileCount);
+		}
+
 		fileData = malloc(fileCount * sizeof(FileData));
 
 		if (fileData == NULL)
@@ -108,14 +113,14 @@ SDL_Surface *loadImageFromPak(char *name)
 {
 	unsigned long size;
 	unsigned char *buffer;
-	SDL_RWops *rw;
+	SDL_IOStream *rw;
 	SDL_Surface *surface;
 
 	buffer = uncompressFileRW(name, &size);
 
-	rw = SDL_RWFromMem(buffer, size);
+	rw = SDL_IOFromMem(buffer, size);
 
-	surface = IMG_Load_RW(rw, TRUE);
+	surface = IMG_Load_IO(rw, TRUE);
 	
 	if (surface == NULL)
 	{
@@ -131,7 +136,7 @@ Mix_Chunk *loadSoundFromPak(char *name)
 {
 	unsigned long size;
 	unsigned char *buffer;
-	SDL_RWops *rw;
+	SDL_IOStream *rw;
 	Mix_Chunk *chunk;
 
 	if (existsInPak(name) == FALSE)
@@ -141,7 +146,7 @@ Mix_Chunk *loadSoundFromPak(char *name)
 
 	buffer = uncompressFileRW(name, &size);
 
-	rw = SDL_RWFromMem(buffer, size);
+	rw = SDL_IOFromMem(buffer, size);
 
 	chunk = Mix_LoadWAV_RW(rw, TRUE);
 
@@ -154,14 +159,14 @@ TTF_Font *loadFontFromPak(char *name, int fontSize)
 {
 	unsigned long size;
 	unsigned char *buffer;
-	SDL_RWops *rw;
+	SDL_IOStream *rw;
 	TTF_Font *font;
 
 	buffer = uncompressFileRW(name, &size);
 
-	rw = SDL_RWFromMem(buffer, size);
+	rw = SDL_IOFromMem(buffer, size);
 
-	font = TTF_OpenFontRW(rw, TRUE, fontSize);
+	font = TTF_OpenFontIO(rw, TRUE, (float)fontSize);
 
 	/*free(buffer);*/
 

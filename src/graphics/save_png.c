@@ -130,7 +130,7 @@ void savePNG(SDL_Surface *surface, char *name)
 
 	free(ss_rows);
 
-	SDL_FreeSurface(temp);
+	SDL_DestroySurface(temp);
 
 	temp = NULL;
 }

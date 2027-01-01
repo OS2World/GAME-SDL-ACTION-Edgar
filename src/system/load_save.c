@@ -57,7 +57,62 @@ static void showPatchMessage(char *);
 
 extern Game game;
 
-#if UNIX == 1
+#if defined(__OS2__)
+	static char settingsPath[MAX_PATH_LENGTH];
+
+	/* Makes every folder of the path, which ends in a slash */
+	static void makeFolders(char *path)
+	{
+		char part[MAX_PATH_LENGTH];
+		size_t i;
+
+		STRNCPY(part, path, sizeof(part));
+
+		for (i=1;part[i]!='\0';i++)
+		{
+			if (part[i] == '/' && part[i - 1] != ':')
+			{
+				part[i] = '\0';
+
+				mkdir(part, S_IRWXU);
+
+				part[i] = '/';
+			}
+		}
+	}
+
+	static void userFolder(char *out, size_t size, char *variable, char *fallback)
+	{
+		char *base = getenv(variable);
+		char *home = getenv("HOME");
+
+		if (base != NULL && base[0] != '\0')
+		{
+			snprintf(out, size, "%s/edgar/", base);
+		}
+
+		else
+		{
+			snprintf(out, size, "%s/%s/edgar/", home != NULL ? home : ".", fallback);
+		}
+
+		makeFolders(out);
+	}
+
+	void setupUserHomeDirectory()
+	{
+		/* outside the program folder, so that updating the game keeps them */
+		userFolder(gameSavePath, sizeof(gameSavePath), "XDG_DATA_HOME", ".local/share");
+
+		userFolder(settingsPath, sizeof(settingsPath), "XDG_CONFIG_HOME", ".config");
+
+		SNPRINTF(tempFile, sizeof(tempFile), "%stmpsave", gameSavePath);
+
+		SNPRINTF(saveFileIndex, sizeof(saveFileIndex), "%ssaveheader", gameSavePath);
+
+		SNPRINTF(continueFile, sizeof(continueFile), "%scontinuesave", gameSavePath);
+	}
+#elif UNIX == 1
 	void setupUserHomeDirectory()
 	{
 		char *userHome;
@@ -522,7 +577,7 @@ static void patchSaveGame(char *saveFile, double version)
 
 				if (saveMap == FALSE)
 				{
-					SNPRINTF(itemName, sizeof(itemName), "%ld_old", game.playTime * SDL_GetTicks());
+					SNPRINTF(itemName, sizeof(itemName), "%ld_old", game.playTime * (long)SDL_GetTicks());
 				}
 
 				if (savedLocation == FALSE)
@@ -1564,7 +1619,11 @@ void loadConfig()
 
 	game.hasConfig = FALSE;
 
+	#ifdef __OS2__
+	SNPRINTF(settingsFile, sizeof(settingsFile), "%sconfig", settingsPath);
+	#else
 	SNPRINTF(settingsFile, sizeof(settingsFile), "%sconfig", gameSavePath);
+	#endif
 
 	resetControls(FALSE);
 
@@ -1629,7 +1688,11 @@ void saveConfig()
 	FILE *fp;
 	char settingsFile[MAX_PATH_LENGTH];
 
+	#ifdef __OS2__
+	SNPRINTF(settingsFile, sizeof(settingsFile), "%sconfig", settingsPath);
+	#else
 	SNPRINTF(settingsFile, sizeof(settingsFile), "%sconfig", gameSavePath);
+	#endif
 
 	fp = fopen(settingsFile, "wb");
 
@@ -1777,7 +1840,7 @@ static void showPatchMessage(char *message)
 	dest.w = title->w;
 	dest.h = title->h;
 	
-	SDL_RenderCopy(game.renderer, title->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, title->texture, NULL, &dest);
 
 	y += title->h + 15;
 
@@ -1786,7 +1849,7 @@ static void showPatchMessage(char *message)
 	dest.w = completion->w;
 	dest.h = completion->h;
 	
-	SDL_RenderCopy(game.renderer, completion->texture, NULL, &dest);
+	CompatRenderCopy(game.renderer, completion->texture, NULL, &dest);
 
 	destroyTexture(title);
 

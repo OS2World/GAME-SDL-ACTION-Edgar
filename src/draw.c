@@ -60,7 +60,7 @@ void draw()
 			break;
 
 			case IN_INVENTORY:
-				SDL_RenderSetClipRect(game.renderer, NULL);
+				SDL_SetRenderClipRect(game.renderer, NULL);
 
 				showPauseDialog();
 
@@ -106,12 +106,12 @@ void draw()
 
 						rect.w = rect.h = spotlightSize();
 
-						SDL_RenderSetClipRect(game.renderer, &rect);
+						SDL_SetRenderClipRect(game.renderer, &rect);
 					}
 
 					else
 					{
-						SDL_RenderSetClipRect(game.renderer, NULL);
+						SDL_SetRenderClipRect(game.renderer, NULL);
 					}
 
 					/* Draw the background */
@@ -160,7 +160,7 @@ void draw()
 
 						drawSpotlight(clipX, clipY);
 
-						SDL_RenderSetClipRect(game.renderer, NULL);
+						SDL_SetRenderClipRect(game.renderer, NULL);
 					}
 
 					/* Draw the hud */
@@ -209,7 +209,7 @@ void draw()
 
 	else
 	{
-		SDL_RenderSetClipRect(game.renderer, NULL);
+		SDL_SetRenderClipRect(game.renderer, NULL);
 
 		showPauseDialog();
 

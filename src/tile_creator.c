@@ -61,17 +61,17 @@ int main(int argc, char *argv[])
 
 	startIndex = i;
 
-	temp = SDL_CreateRGBSurface(SDL_HWSURFACE, TILE_SIZE, TILE_SIZE, image->format->BitsPerPixel, image->format->Rmask, image->format->Gmask, image->format->Bmask, 0);
+	temp = SDL_CreateSurface(TILE_SIZE, TILE_SIZE, image->format);
 
 	newSurface = SDL_DisplayFormat(temp);
 
-	colour = SDL_MapRGB(image->format, TRANS_R, TRANS_G, TRANS_B);
+	colour = SDL_MapSurfaceRGB(image, TRANS_R, TRANS_G, TRANS_B);
 
 	for (y=0;y<image->h;y+=TILE_SIZE)
 	{
 		for (x=0;x<image->w;x+=TILE_SIZE)
 		{
-			SDL_FillRect(newSurface, NULL, colour);
+			SDL_FillSurfaceRect(newSurface, NULL, colour);
 
 			src.x = x;
 			src.y = y;
@@ -141,13 +141,13 @@ static SDL_Surface *loadImage(char *name)
 
 	/* Make the background transparent */
 
-	SDL_SetColorKey(temp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapRGB(temp->format, TRANS_R, TRANS_G, TRANS_B));
+	SDL_SetSurfaceColorKey(temp, SDL_SRCCOLORKEY|SDL_RLEACCEL, SDL_MapSurfaceRGB(temp, TRANS_R, TRANS_G, TRANS_B));
 
 	/* Convert the image to the screen's native format */
 
 	image = SDL_DisplayFormat(temp);
 
-	SDL_FreeSurface(temp);
+	SDL_DestroySurface(temp);
 
 	if (image == NULL)
 	{
@@ -190,7 +190,7 @@ static int isDuplicate(SDL_Surface *surface, int startIndex, int currentIndex)
 			}
 		}
 
-		SDL_FreeSurface(temp);
+		SDL_DestroySurface(temp);
 
 		if (duplicate == TRUE)
 		{
@@ -247,17 +247,17 @@ static void cleanup(int exitCode)
 {
 	if (temp != NULL)
 	{
-		SDL_FreeSurface(temp);
+		SDL_DestroySurface(temp);
 	}
 
 	if (newSurface != NULL)
 	{
-		SDL_FreeSurface(newSurface);
+		SDL_DestroySurface(newSurface);
 	}
 
 	if (image != NULL)
 	{
-		SDL_FreeSurface(image);
+		SDL_DestroySurface(image);
 	}
 
 	SDL_Quit();
